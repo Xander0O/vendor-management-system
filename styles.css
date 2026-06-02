@@ -1,0 +1,1526 @@
+/* ==========================================================================
+   SGC Procurement Pro - CSS Stylesheet (v2.0.0)
+   Implements dark glassmorphism, public ticketing, and admin portals.
+   ========================================================================== */
+
+:root {
+    --bg-dark: #0e0d15;
+    --bg-deep-indigo: #131220;
+    --glass-bg: rgba(22, 21, 38, 0.55);
+    --glass-bg-hover: rgba(30, 29, 52, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-border-focus: rgba(168, 85, 247, 0.4);
+    
+    --primary-grad: linear-gradient(135deg, #a855f7, #3b82f6);
+    --success-grad: linear-gradient(135deg, #10b981, #059669);
+    --warning-grad: linear-gradient(135deg, #f59e0b, #d97706);
+    --danger-grad: linear-gradient(135deg, #ef4444, #dc2626);
+    
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --accent-purple: #c084fc;
+    --accent-blue: #60a5fa;
+    --accent-emerald: #34d399;
+    
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Plus Jakarta Sans', sans-serif;
+    --shadow-premium: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base Document Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-dark);
+    background-image: 
+        radial-gradient(circle at 10% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.12) 0%, transparent 45%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(168, 85, 247, 0.2);
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(168, 85, 247, 0.4);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.02em;
+}
+
+/* ==========================================================================
+   AUTHENTICATION WORKSPACE STATE VISIBILITY RULES
+   ========================================================================== */
+
+/* Hide restricted dashboard buttons/tabs based on role */
+body.role-department-admin .restricted-access-node {
+    display: none !important;
+}
+
+/* ==========================================================================
+   TWO-SIDED SPLIT LANDING WINDOW (TICKET FORM & LOGIN)
+   ========================================================================== */
+
+.login-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(circle at center, #151422 0%, #08070d 100%);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    overflow-y: auto;
+}
+
+.login-glass-container {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    max-width: 1080px;
+    width: 100%;
+    background: rgba(22, 21, 38, 0.45);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+    animation: auth-slide-up 0.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+@keyframes auth-slide-up {
+    from { opacity: 0; transform: translateY(40px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Left side: Public Ticket */
+.public-ticket-section {
+    padding: 2.5rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    border-right: 1px solid var(--glass-border);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.section-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.step-indicator {
+    background: rgba(168, 85, 247, 0.15);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: var(--accent-purple);
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+    margin-right: 0.35rem;
+    letter-spacing: 0.05em;
+    display: inline-block;
+}
+
+.form-group-section {
+    background: rgba(255, 255, 255, 0.01);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    margin-bottom: 1rem;
+}
+
+.section-title-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin-bottom: 0.85rem;
+    display: block;
+}
+
+.public-upload-zone {
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    padding: 0.65rem;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.01);
+    transition: var(--transition-smooth);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.public-upload-zone:hover {
+    background: rgba(168, 85, 247, 0.04);
+    border-color: rgba(168, 85, 247, 0.4);
+    color: var(--text-primary);
+}
+
+/* Right side: Admin Access */
+.admin-login-section {
+    background: rgba(14, 13, 21, 0.35);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.login-card-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.login-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+/* Sandbox widgets helper */
+.sandbox-quick-login-card {
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+}
+
+.sandbox-header h4 {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.sandbox-badge {
+    background: rgba(168, 85, 247, 0.12);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: var(--accent-purple);
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 0.1rem 0.4rem;
+    border-radius: 20px;
+    letter-spacing: 0.02em;
+}
+
+.sandbox-profile-item {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: var(--transition-smooth);
+}
+
+.sandbox-profile-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(168, 85, 247, 0.25);
+    transform: translateX(3px);
+}
+
+.profile-avatar {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-family: var(--font-heading);
+}
+
+.profile-avatar.master {
+    background: var(--danger-grad);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25);
+}
+
+.profile-avatar.dept {
+    background: var(--success-grad);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+}
+
+.profile-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.profile-name {
+    font-weight: 600;
+    color: #fff;
+}
+
+.profile-credentials {
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   WORKSPACE SYSTEM TOP BAR
+   ========================================================================== */
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 2.5rem;
+    background: rgba(14, 13, 21, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logo-text {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.logo-text .highlight {
+    background: var(--primary-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.user-session-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.role-badge-holder {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 0.35rem 0.85rem;
+}
+
+.role-badge {
+    background: var(--primary-grad);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 0 4px 10px rgba(168, 85, 247, 0.25);
+}
+
+body.role-head-admin .role-badge {
+    background: var(--danger-grad);
+    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+}
+
+body.role-department-admin .role-badge {
+    background: var(--success-grad);
+    box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--glass-border);
+}
+
+.avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--primary-grad);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+body.role-head-admin .avatar { background: var(--danger-grad); }
+body.role-department-admin .avatar { background: var(--success-grad); }
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.user-dept {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   NAVIGATION SIDEBAR
+   ========================================================================== */
+
+.app-container {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 75px);
+    position: relative;
+}
+
+.sidebar {
+    width: 260px;
+    background: rgba(14, 13, 21, 0.45);
+    backdrop-filter: blur(8px);
+    border-right: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2rem 1rem;
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.nav-item {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 0.9rem 1.25rem;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    transition: var(--transition-smooth);
+    position: relative;
+    width: 100%;
+}
+
+.nav-item:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.nav-item.active {
+    color: #fff;
+    background: rgba(168, 85, 247, 0.12);
+    font-weight: 600;
+    border: 1px solid rgba(168, 85, 247, 0.2);
+}
+
+body.role-head-admin .nav-item.active {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.2);
+}
+body.role-department-admin .nav-item.active {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20%;
+    height: 60%;
+    width: 4px;
+    background: var(--primary-grad);
+    border-radius: 0 4px 4px 0;
+}
+
+body.role-head-admin .nav-item.active::before { background: var(--danger-grad); }
+body.role-department-admin .nav-item.active::before { background: var(--success-grad); }
+
+.nav-item .badge {
+    background: rgba(168, 85, 247, 0.2);
+    border: 1px solid rgba(168, 85, 247, 0.4);
+    color: var(--accent-purple);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.5rem;
+    border-radius: 20px;
+    margin-left: auto;
+}
+
+body.role-head-admin .nav-item .badge {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+body.role-department-admin .nav-item .badge {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.3);
+    color: var(--accent-emerald);
+}
+
+.sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+}
+
+.version {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.status-indicator.online {
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+    animation: status-pulse 2s infinite;
+}
+
+@keyframes status-pulse {
+    0% { transform: scale(0.95); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.5; }
+}
+
+/* ==========================================================================
+   MAIN CONTENT DOCK
+   ========================================================================== */
+
+.main-content {
+    flex: 1;
+    padding: 2.5rem;
+    overflow-y: auto;
+    position: relative;
+}
+
+.screen-view {
+    display: none;
+    animation: fade-slide-in 0.4s ease-out forwards;
+}
+
+.screen-view.active {
+    display: block;
+}
+
+@keyframes fade-slide-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.screen-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2.25rem;
+}
+
+.screen-title {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.4rem;
+}
+
+.screen-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   GLASS COMPONENT SYSTEMS
+   ========================================================================== */
+
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 18px;
+    padding: 1.75rem;
+    box-shadow: var(--shadow-premium);
+    transition: var(--transition-smooth);
+    margin-bottom: 1.5rem;
+}
+
+.glass-card:hover {
+    background: var(--glass-bg-hover);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 0.85rem;
+}
+
+.card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.fiscal-year {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+/* Stat metrics pills */
+.quick-stats-pills {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 0.65rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.stat-pill-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.stat-pill-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    background: var(--primary-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.role-head-admin .stat-pill-value {
+    background: var(--danger-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+body.role-department-admin .stat-pill-value {
+    background: var(--success-grad);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================================================
+   BUDGET METERS SECTION
+   ========================================================================== */
+
+.budget-meters-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.budget-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.budget-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+
+.budget-title {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.budget-dept {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: normal;
+    margin-left: 0.5rem;
+}
+
+.budget-values {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.budget-limit {
+    color: var(--text-secondary);
+}
+
+.meter-track {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.meter-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.meter-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0) 100%);
+    animation: bar-glow-swipe 2s infinite linear;
+}
+
+@keyframes bar-glow-swipe {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* ==========================================================================
+   DASHBOARD GRID & TASKS LIST
+   ========================================================================== */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.card-half {
+    margin-bottom: 0;
+}
+
+.task-list, .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-height: 380px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.task-item, .activity-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: var(--transition-smooth);
+}
+
+.task-item:hover, .activity-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(168, 85, 247, 0.15);
+    transform: translateX(4px);
+}
+
+body.role-head-admin .task-item:hover,
+body.role-head-admin .activity-item:hover { border-color: rgba(239, 68, 68, 0.2); }
+
+body.role-department-admin .task-item:hover,
+body.role-department-admin .activity-item:hover { border-color: rgba(16, 185, 129, 0.2); }
+
+.task-details, .activity-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+}
+
+.task-title, .activity-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.task-subtitle, .activity-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.task-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: 1rem;
+}
+
+/* ==========================================================================
+   INPUTS & TABLE LAYOUT CONTROLS
+   ========================================================================== */
+
+.glass-input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    outline: none;
+    transition: var(--transition-smooth);
+}
+
+.glass-input:focus {
+    border-color: var(--accent-purple);
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 10px rgba(168, 85, 247, 0.15);
+}
+
+body.role-head-admin .glass-input:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.15);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 0.85rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+}
+
+.form-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.glass-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Buttons System */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.65rem 1.25rem;
+    border-radius: 10px;
+    cursor: pointer;
+    border: none;
+    transition: var(--transition-smooth);
+    outline: none;
+}
+
+.btn-primary {
+    background: var(--primary-grad);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.25);
+}
+
+body.role-head-admin .btn-primary {
+    background: var(--danger-grad);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.25);
+}
+body.role-department-admin .btn-primary {
+    background: var(--success-grad);
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.btn-success {
+    background: var(--success-grad);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+}
+
+.btn-success:hover { transform: translateY(-2px); }
+.btn-danger { background: var(--danger-grad); color: #fff; }
+.btn-danger:hover { transform: translateY(-2px); }
+.btn-sm { padding: 0.45rem 0.9rem; font-size: 0.75rem; border-radius: 8px; }
+.btn-full-width { width: 100%; }
+
+/* Tables Layout */
+.glass-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    text-align: left;
+}
+
+.glass-table th {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+    font-weight: 600;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.glass-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    color: var(--text-primary);
+}
+
+.glass-table tr:hover td {
+    background: rgba(255, 255, 255, 0.01);
+}
+
+/* ==========================================================================
+   DIRECTORIES, TAB MANAGEMENT, PIPELINES
+   ========================================================================== */
+
+.tab-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.tab-headers {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--glass-border);
+    padding-bottom: 0.5rem;
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 0.5rem 1.25rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    position: relative;
+}
+
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--accent-purple); }
+
+body.role-head-admin .tab-btn.active { color: #f87171; }
+body.role-department-admin .tab-btn.active { color: var(--accent-emerald); }
+
+.tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -9px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--primary-grad);
+}
+
+body.role-head-admin .tab-btn.active::after { background: var(--danger-grad); }
+body.role-department-admin .tab-btn.active::after { background: var(--success-grad); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.directory-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 1.5rem;
+    min-height: 500px;
+}
+
+.directory-list-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.directory-detail-pane {
+    position: sticky;
+    top: 90px;
+    align-self: start;
+}
+
+/* Status pills mapping */
+.status-pill.pending-department-admin-review {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: var(--accent-blue);
+}
+
+.status-pill.sent-to-head-admin {
+    background: rgba(168, 85, 247, 0.15);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    color: var(--accent-purple);
+}
+
+.status-pill.paid, .status-pill.po-emailed-to-vendor {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--accent-emerald);
+}
+
+.status-pill.pending-verification {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+}
+
+.status-pill.rejected {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+
+/* Pipelines list styling */
+.bill-queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.queue-filters {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.filter-chip {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.filter-chip:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.02); }
+
+.filter-chip.active {
+    background: var(--primary-grad);
+    color: #fff;
+    border: none;
+    box-shadow: 0 2px 8px rgba(168, 85, 247, 0.2);
+}
+
+body.role-head-admin .filter-chip.active { background: var(--danger-grad); box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2); }
+body.role-department-admin .filter-chip.active { background: var(--success-grad); box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2); }
+
+.queue-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    transition: var(--transition-smooth);
+}
+
+.queue-card:hover { border-color: rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03); }
+
+.queue-card-header { display: flex; justify-content: space-between; align-items: center; }
+.queue-card-num { font-size: 0.85rem; font-weight: 700; font-family: var(--font-heading); }
+
+.queue-card-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+.queue-meta-lbl { color: var(--text-muted); font-size: 0.75rem; margin-right: 0.25rem; }
+.queue-meta-val { color: var(--text-primary); font-weight: 500; }
+.queue-amount-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.04); padding-top: 0.65rem; }
+.queue-amt { font-size: 1.1rem; font-weight: 700; color: #fff; font-family: var(--font-heading); }
+.queue-card-actions { display: flex; gap: 0.5rem; }
+
+.btn-copy {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.btn-copy:hover { background: rgba(255, 255, 255, 0.1); color: var(--text-primary); }
+
+/* ==========================================================================
+   PWA INSTALLATION MODAL
+   ========================================================================== */
+
+.pwa-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 2000;
+    background: rgba(8, 7, 13, 0.85);
+    backdrop-filter: blur(16px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.pwa-modal-content {
+    max-width: 440px;
+    width: 100%;
+    background: rgba(22, 21, 38, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+    text-align: center;
+}
+
+.pwa-header h2 { font-size: 1.45rem; font-weight: 700; margin-bottom: 0.5rem; }
+.pwa-header p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 1.5rem; }
+
+.pwa-progress-container { margin-bottom: 1.5rem; }
+
+.pwa-progress-track {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0.75rem;
+}
+
+.pwa-progress-fill {
+    height: 100%;
+    background: var(--primary-grad);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+}
+
+.pwa-progress-status { font-size: 0.75rem; color: var(--accent-purple); font-weight: 600; }
+.pwa-actions { animation: fade-slide-in 0.3s ease-out forwards; }
+
+/* ==========================================================================
+   SECURITY OVERRIDE CONFIGS
+   ========================================================================== */
+
+.modal-dialog {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 1500;
+    background: rgba(8, 7, 13, 0.8);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+}
+
+.modal-dialog-content { max-width: 420px; width: 100%; margin-bottom: 0 !important; }
+
+/* Vendor Detail Profile Card Styles */
+.vendor-detail-field {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+    transition: all 0.25s ease;
+}
+.vendor-detail-field:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(168,85,247,0.2);
+    transform: translateY(-1px);
+}
+.vendor-detail-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.3rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.vendor-detail-value {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #fff;
+    word-break: break-word;
+}
+
+/* Layout grids Settings */
+.card-two-thirds { grid-column: span 2; margin-bottom: 0; }
+.card-one-third { margin-bottom: 0; }
+.settings-grid { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 1.5rem; }
+.users-table-wrapper { max-height: 480px; overflow-y: auto; }
+
+/* Toast Notifications Container */
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    z-index: 3000;
+}
+
+.toast {
+    background: rgba(14, 13, 21, 0.9);
+    border: 1px solid rgba(168, 85, 247, 0.25);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-premium), 0 0 15px rgba(168, 85, 247, 0.15);
+    color: #fff;
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: toast-slide-in 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+body.role-head-admin .toast { border-color: rgba(239, 68, 68, 0.25); box-shadow: var(--shadow-premium), 0 0 15px rgba(239, 68, 68, 0.1); }
+body.role-department-admin .toast { border-color: rgba(16, 185, 129, 0.25); box-shadow: var(--shadow-premium), 0 0 15px rgba(16, 185, 129, 0.1); }
+
+@keyframes toast-slide-in {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.toast.toast-fade-out {
+    animation: toast-slide-out 0.3s cubic-bezier(0.6, -0.28, 0.735, 0.045) forwards;
+}
+
+@keyframes toast-slide-out {
+    to { opacity: 0; transform: translateY(20px) scale(0.9); }
+}
+
+.toast-icon { color: var(--accent-purple); }
+body.role-head-admin .toast-icon { color: #f87171; }
+body.role-department-admin .toast-icon { color: var(--accent-emerald); }
+
+/* Global Utility Classes */
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   CATEGORY SPENDING BIFURCATION DASHBOARD STYLES
+   ========================================================================== */
+.category-meters-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+}
+
+.category-spend-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: var(--transition-smooth);
+}
+
+.category-spend-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(168, 85, 247, 0.2);
+    transform: translateY(-2px);
+}
+
+body.role-head-admin .category-spend-card:hover { 
+    border-color: rgba(239, 68, 68, 0.25); 
+}
+body.role-department-admin .category-spend-card:hover { 
+    border-color: rgba(16, 185, 129, 0.25); 
+}
+
+.category-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.category-card-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.category-card-amount {
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-family: var(--font-heading);
+    color: #fff;
+}
+
+.category-mini-track {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.category-mini-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--primary-grad);
+}
+
+body.role-head-admin .category-mini-fill { 
+    background: var(--danger-grad); 
+}
+body.role-department-admin .category-mini-fill { 
+    background: var(--success-grad); 
+}
+
+
+/* ==========================================================================
+   ROLE-BASED COUPLING AND VISIBILITY FOR VENDOR PORTALS
+   ========================================================================== */
+
+/* By default, hide vendor elements for admins */
+body:not(.role-vendor) .restricted-to-vendor {
+    display: none !important;
+}
+
+/* For vendors, hide budget screens and settings completely */
+body.role-vendor .restricted-to-admin {
+    display: none !important;
+}
+
+/* Force showing vendor workspace when logged in as vendor */
+body.role-vendor #nav-vendor-portal {
+    display: flex !important;
+}
+
+/* ==========================================================================
+   PWA ONLINE/OFFLINE TOGGLE SWITCH COMPONENT
+   ========================================================================== */
+.switch-toggle input:checked + .switch-slider {
+    background-color: #10b981;
+}
+
+.switch-toggle input:checked + .switch-slider::before {
+    transform: translateX(12px);
+}
+
+.switch-slider {
+    border-radius: 34px;
+}
+
+.switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 10px;
+    width: 10px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+/* ==========================================================================
+   B2B PROCESS LEDGERS & TIMELINE GRAPHICS
+   ========================================================================== */
+.ledger-meta-table {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    border-collapse: collapse;
+}
+
+.ledger-meta-table td {
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.85rem;
+}
+
+.ledger-meta-lbl {
+    color: var(--text-secondary);
+    font-weight: 500;
+    width: 30%;
+}
+
+.ledger-meta-val {
+    color: #fff;
+    font-weight: 600;
+}
+
+.timeline-ledger-container {
+    border-left: 2px dashed rgba(168, 85, 247, 0.3);
+    padding-left: 1.5rem;
+    margin-left: 1rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+body.role-head-admin .timeline-ledger-container { border-left-color: rgba(239, 68, 68, 0.3); }
+body.role-department-admin .timeline-ledger-container { border-left-color: rgba(16, 185, 129, 0.3); }
+
+.timeline-step-node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.timeline-step-bullet {
+    position: absolute;
+    left: -29.5px;
+    top: 3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--primary-grad);
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+}
+
+body.role-head-admin .timeline-step-bullet { background: var(--danger-grad); box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); }
+body.role-department-admin .timeline-step-bullet { background: var(--success-grad); box-shadow: 0 0 8px rgba(16, 185, 129, 0.6); }
+
+.timeline-step-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.timeline-step-time {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.timeline-step-desc {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   MOCK PRINTER INVOICE SHEET (GLASS DOCUMENT STYLE)
+   ========================================================================== */
+.mock-bill-particulars {
+    border: 1px solid #ddd;
+    width: 100%;
+    margin-top: 1.5rem;
+    border-collapse: collapse;
+}
+
+.mock-bill-particulars th, .mock-bill-particulars td {
+    border: 1px solid #ddd;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.mock-bill-particulars th {
+    background: #f0f0f0;
+    text-align: left;
+}
+
+/* Ensure option elements inside select dropdowns have high contrast black text on white backgrounds */
+select option, .glass-input option {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+}
+
+/* Restrict queue lists from spreading across the whole screen; use a beautifully balanced compact grid */
+.bill-queue-list {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)) !important;
+    gap: 1.25rem !important;
+    width: 100% !important;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}

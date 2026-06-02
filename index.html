@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGC Procurement Pro | PWA Enterprise Ticketing & Logistics</title>
+    
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- SheetJS - Native Excel Export Engine (Offline) -->
+    <script src="xlsx.full.min.js"></script>
+
+    <!-- Link Stylesheet -->
+    <link rel="stylesheet" href="styles.css?v=9.8.9">
+</head>
+<body class="logged-out">
+
+    <!-- Sign Out / Sign In controls inside header -->
+    <header class="top-bar">
+        <div class="brand">
+            <svg class="logo-icon" viewBox="0 0 24 24" width="28" height="28">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="url(#logo-grad-ticket)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="logo-text">SGC<span class="highlight"> Procurement Pro</span></span>
+        </div>
+        
+        <div class="user-session-controls">
+            <div class="role-badge-holder">
+                <div class="role-badge" id="active-role-badge">Guest</div>
+            </div>
+            
+            <div class="user-profile">
+                <div class="avatar" id="user-avatar">G</div>
+                <div class="user-info">
+                    <div class="user-name" id="user-display-name">Public Guest</div>
+                    <div class="user-dept" id="user-display-dept">Requisition Filing Portal</div>
+                </div>
+            </div>
+
+            <!-- Sign In / Sign Out Scope -->
+            <button id="btn-sign-in" class="btn btn-primary btn-sm" onclick="switchScreen('login')" style="padding: 0.5rem 0.85rem; background:linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); border:none; box-shadow:none;">
+                Sign In
+            </button>
+            <button id="btn-sign-out" class="btn btn-secondary btn-sm" onclick="logout()" style="padding: 0.5rem 0.85rem; display:none;">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+                Sign Out
+            </button>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="nav-menu">
+                <!-- Public Form (Visible to Everyone) -->
+                <button class="nav-item active" data-screen="public-hub" id="nav-public-hub">
+                    <svg viewBox="0 0 24 24" width="20" height="20" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                    <span>File Requisition</span>
+                </button>
+
+                <!-- Restricted Admin Tabs -->
+                <button class="nav-item" data-screen="dashboard" id="nav-dashboard">
+                    <svg viewBox="0 0 24 24" width="20" height="20" class="nav-icon">
+                        <rect x="3" y="3" width="7" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1" fill="none" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    <span>Budget Ledger</span>
+                </button>
+                
+                <button class="nav-item" data-screen="inbox" id="nav-inbox">
+                    <svg viewBox="0 0 24 24" width="20" height="20" class="nav-icon">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <polyline points="22,6 12,13 2,6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Procure Tickets</span>
+                    <span class="badge" id="inbox-count-badge">0</span>
+                </button>
+
+                <!-- Vendors Directory Navigation (All Admins) -->
+                <button class="nav-item" data-screen="vendors" id="nav-vendors">
+                    <svg viewBox="0 0 24 24" width="20" height="20" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Vendors Directory</span>
+                </button>
+
+
+
+                <!-- Dedicated Corporate Settings Navigation (Head Admin only) -->
+                <button class="nav-item" data-screen="settings" id="nav-settings">
+                    <svg viewBox="0 0 24 24" width="20" height="20" class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Corporate Settings</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <!-- PWA Offline/Online Sync Switcher -->
+                <div class="pwa-network-widget" style="margin-bottom:0.75rem; background:rgba(255,255,255,0.02); border:1px solid var(--glass-border); padding:0.5rem 0.65rem; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.7rem; font-weight:600; color:var(--text-secondary);">PWA Connectivity</span>
+                    <div style="display:flex; align-items:center; gap:0.35rem;">
+                        <span id="network-status-badge" style="font-size:0.65rem; font-weight:700; color:var(--accent-emerald);">ONLINE</span>
+                        <label class="switch-toggle" style="position:relative; display:inline-block; width:28px; height:16px;">
+                            <input type="checkbox" id="network-toggle-input" checked onchange="toggleNetworkStatus()" style="opacity:0; width:0; height:0;">
+                            <span class="switch-slider" style="position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:rgba(16,185,129,0.3); border-radius:34px; transition:0.3s;"></span>
+                        </label>
+                    </div>
+                </div>
+                <button class="btn btn-secondary btn-sm btn-full-width" onclick="triggerPwaInstallation()" style="margin-bottom: 0.5rem; font-size: 0.75rem;">
+                    📥 Download Device App
+                </button>
+                <button class="btn btn-danger btn-sm btn-full-width" onclick="resetDatabaseAndSeedVendors()" style="margin-bottom: 0.5rem; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.25rem;">
+                    🔄 Reset & Reseed Database
+                </button>
+                <div class="version">Enterprise PWA v4.0.0</div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span>Direct Ticketing Active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Display Panel -->
+        <main class="main-content">
+            
+            <!-- SCREEN 0: PUBLIC TICKET SUBMISSION HUB (EVERYONE) -->
+            <section id="screen-public-hub" class="screen-view active">
+                <div class="screen-header">
+                    <div>
+                        <h1 class="screen-title" style="background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">SGC Procurement Gate</h1>
+                        <p class="screen-subtitle">Raise expense requisitions, file utility charges, and submit billing documents. Management login not required.</p>
+                    </div>
+                </div>
+                
+                <div class="glass-card" style="max-width: 620px; margin: 0 auto; padding: 2.25rem;">
+                    <form id="public-ticket-form" class="ticket-form" onsubmit="handlePublicTicketSubmit(event)">
+                        <!-- Step 1: Department Selection Dropdown -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label for="ticket-dept"><span class="step-indicator">Step 1</span> Select Department</label>
+                            <select id="ticket-dept" class="glass-input" style="height: 42px; padding: 0.5rem 0.75rem; font-size: 0.85rem;" required>
+                                <option value="">Choose Department...</option>
+                                <option value="DEP-FOREX">Equity and Forex Department</option>
+                                <option value="DEP-SALES">Sales Department</option>
+                                <option value="DEP-ANKIT">Ankit Sir Department</option>
+                                <option value="DEP-PRANAV">Pranav Sir Department</option>
+                            </select>
+                        </div>
+
+                        <!-- Step 2: Supplier Category Dropdown -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label for="ticket-cat"><span class="step-indicator">Step 2</span> Supplier Category</label>
+                            <select id="ticket-cat" class="glass-input" style="height: 42px; padding: 0.5rem 0.75rem; font-size: 0.85rem;" required>
+                                <option value="">Choose Category...</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Logistics">Logistics</option>
+                                <option value="Office Supplies">Office Supplies</option>
+                                <option value="Occasionals">Occasionals</option>
+                                <option value="Others">Others</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Water Supply">Water Supply</option>
+                            </select>
+                        </div>
+
+                         <!-- Step 3: Employee Name -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label for="ticket-emp-name"><span class="step-indicator">Step 3</span> Your Full Name</label>
+                            <input type="text" id="ticket-emp-name" class="glass-input" style="height: 42px; padding: 0.5rem 0.75rem; font-size: 0.85rem;" placeholder="e.g. Rajesh Varma" required>
+                        </div>
+
+                        <!-- Step 4: Items to Procure (Max 5 items, quantity up to 50, addable via + button) -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                <label style="margin-bottom: 0;"><span class="step-indicator">Step 4</span> Items to Procure</label>
+                                <button type="button" class="btn" id="btn-add-public-item" onclick="addPublicTicketItemRow()" style="padding: 0 0.5rem; height: 26px; font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; gap: 0.25rem; background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.3); color: var(--accent-emerald); border-radius: 6px;">
+                                    ➕ Add Item Row
+                                </button>
+                            </div>
+                            <div id="public-ticket-items-container" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                                <div class="public-ticket-item-row" style="display:flex; gap:0.5rem; align-items:center;">
+                                    <input type="text" class="glass-input item-row-name" placeholder="Item Name (e.g. Bottled Water)" style="flex:1; height:34px; padding:0.5rem 0.75rem; font-size:0.85rem;" required>
+                                    <select class="glass-input item-row-qty" style="width:80px; min-width:80px; height:34px; padding:0.5rem; font-size:0.85rem; color:#fff; background:var(--bg-deep-indigo);" required>
+                                        <option value="1" style="color:#000; background:#fff;">1</option>
+                                        <option value="2" style="color:#000; background:#fff;">2</option>
+                                        <option value="3" style="color:#000; background:#fff;">3</option>
+                                        <option value="4" style="color:#000; background:#fff;">4</option>
+                                        <option value="5" style="color:#000; background:#fff;">5</option>
+                                        <option value="6" style="color:#000; background:#fff;">6</option>
+                                        <option value="7" style="color:#000; background:#fff;">7</option>
+                                        <option value="8" style="color:#000; background:#fff;">8</option>
+                                        <option value="9" style="color:#000; background:#fff;">9</option>
+                                        <option value="10" style="color:#000; background:#fff;">10</option>
+                                        <option value="11" style="color:#000; background:#fff;">11</option>
+                                        <option value="12" style="color:#000; background:#fff;">12</option>
+                                        <option value="13" style="color:#000; background:#fff;">13</option>
+                                        <option value="14" style="color:#000; background:#fff;">14</option>
+                                        <option value="15" style="color:#000; background:#fff;">15</option>
+                                        <option value="16" style="color:#000; background:#fff;">16</option>
+                                        <option value="17" style="color:#000; background:#fff;">17</option>
+                                        <option value="18" style="color:#000; background:#fff;">18</option>
+                                        <option value="19" style="color:#000; background:#fff;">19</option>
+                                        <option value="20" style="color:#000; background:#fff;">20</option>
+                                        <option value="21" style="color:#000; background:#fff;">21</option>
+                                        <option value="22" style="color:#000; background:#fff;">22</option>
+                                        <option value="23" style="color:#000; background:#fff;">23</option>
+                                        <option value="24" style="color:#000; background:#fff;">24</option>
+                                        <option value="25" style="color:#000; background:#fff;">25</option>
+                                        <option value="26" style="color:#000; background:#fff;">26</option>
+                                        <option value="27" style="color:#000; background:#fff;">27</option>
+                                        <option value="28" style="color:#000; background:#fff;">28</option>
+                                        <option value="29" style="color:#000; background:#fff;">29</option>
+                                        <option value="30" style="color:#000; background:#fff;">30</option>
+                                        <option value="31" style="color:#000; background:#fff;">31</option>
+                                        <option value="32" style="color:#000; background:#fff;">32</option>
+                                        <option value="33" style="color:#000; background:#fff;">33</option>
+                                        <option value="34" style="color:#000; background:#fff;">34</option>
+                                        <option value="35" style="color:#000; background:#fff;">35</option>
+                                        <option value="36" style="color:#000; background:#fff;">36</option>
+                                        <option value="37" style="color:#000; background:#fff;">37</option>
+                                        <option value="38" style="color:#000; background:#fff;">38</option>
+                                        <option value="39" style="color:#000; background:#fff;">39</option>
+                                        <option value="40" style="color:#000; background:#fff;">40</option>
+                                        <option value="41" style="color:#000; background:#fff;">41</option>
+                                        <option value="42" style="color:#000; background:#fff;">42</option>
+                                        <option value="43" style="color:#000; background:#fff;">43</option>
+                                        <option value="44" style="color:#000; background:#fff;">44</option>
+                                        <option value="45" style="color:#000; background:#fff;">45</option>
+                                        <option value="46" style="color:#000; background:#fff;">46</option>
+                                        <option value="47" style="color:#000; background:#fff;">47</option>
+                                        <option value="48" style="color:#000; background:#fff;">48</option>
+                                        <option value="49" style="color:#000; background:#fff;">49</option>
+                                        <option value="50" style="color:#000; background:#fff;">50</option>
+                                    </select>
+                                    <div style="width:30px;"></div>
+                                </div>
+                            </div>
+                            <div id="items-max-limit-warning" style="display: none; font-size: 0.75rem; color: #ff5757; margin-top: 0.35rem;">
+                                ⚠️ Limit reached: You can add a maximum of 5 items.
+                            </div>
+                        </div>
+
+                        <!-- Step 5: Expense Description Box -->
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label for="ticket-desc"><span class="step-indicator">Step 5</span> Expense Description Box (Optional)</label>
+                            <textarea id="ticket-desc" class="glass-input" style="height: 90px; resize: none; padding: 0.65rem 0.75rem; font-size: 0.85rem;" placeholder="Detail the items, purposes, or billing parameters here..."></textarea>
+                        </div>
+
+                        <!-- Step 6: Invoice Bill Attachment -->
+                        <div class="form-group" style="margin-bottom: 1.75rem;">
+                            <label for="ticket-file"><span class="step-indicator">Step 6</span> Invoice Bill Attachment (Photo / PDF)</label>
+                            <div class="public-upload-zone" onclick="document.getElementById('ticket-file').click()" style="border: 2px dashed rgba(255,255,255,0.15); border-radius: 12px; padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.2s ease; background: rgba(0,0,0,0.15);">
+                                <input type="file" id="ticket-file" class="hidden" accept="image/*,application/pdf" onchange="handlePublicFileSelected(event)">
+                                <span id="upload-status-text" style="font-size: 0.85rem; color: var(--text-secondary);">📎 Click to attach invoice copy</span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full-width" style="height: 44px; font-size: 0.9rem; font-weight: 600;">File Procurement Ticket</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SCREEN 0.5: SECURE ADMIN LOGIN SCREEN (MANAGEMENT GATE) -->
+            <section id="screen-login" class="screen-view">
+                <div class="screen-header">
+                    <div>
+                        <h1 class="screen-title">Management Console Access</h1>
+                        <p class="screen-subtitle">Secure login for Department Heads and the Head Admin.</p>
+                    </div>
+                </div>
+
+                <!-- Premium Red Glassmorphic Redirection Alert -->
+                <div id="login-restricted-alert" class="hidden" style="max-width: 440px; margin: 0 auto 1rem auto; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); color:#fca5a5; padding:0.75rem 1rem; border-radius:14px; font-size:0.8rem; text-align:center; box-shadow:0 8px 32px rgba(239,68,68,0.05); animation: auth-slide-up 0.4s ease;">
+                    ⚠️ <strong>Access Restricted</strong>: Please sign in with management credentials to access this dashboard directory.
+                </div>
+                
+                <div class="glass-card" style="max-width: 440px; margin: 2rem auto; padding: 2.25rem;">
+                    <h3 style="margin-bottom: 0.5rem; text-align: center;">Sign In</h3>
+                    <p class="section-subtitle" style="margin-bottom: 1.5rem; text-align: center;">Enter your username and password to access the management console.</p>
+
+                    <form id="admin-login-form" class="ticket-form" onsubmit="handleLoginSubmit(event)">
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label for="login-username">Username</label>
+                            <input type="text" id="login-username" class="glass-input" placeholder="e.g. admin, sales, forex" required autocomplete="username" style="height: 42px; font-size: 0.95rem;">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" class="glass-input" placeholder="Enter your password" required autocomplete="current-password" style="letter-spacing: 0.08em; height: 42px; font-size: 0.95rem;">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full-width" style="height: 42px; font-weight: 600; font-size: 0.85rem;">Sign In</button>
+                    </form>
+
+                    <!-- Quick Login helper sandbox inside modal -->
+                    <div style="margin-top: 1.5rem; border-top:1px solid var(--glass-border); padding-top: 1.25rem;">
+                        <span class="sandbox-badge" style="display:block; text-align:center; margin-bottom: 0.75rem;">SANDBOX QUICK ACCESS HUB</span>
+                        <div id="sb-content-admins" style="display:flex; flex-direction:column; gap: 0.4rem;">
+                            <div class="sandbox-profile-item" style="padding:0.4rem 0.65rem; border-radius:8px;" onclick="quickLogin('admin','SGC-ADMIN-2026')">
+                                <div class="profile-avatar master" style="width:20px; height:20px; font-size:0.55rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold;">KA</div>
+                                <div class="profile-meta" style="margin-left: 0.5rem;">
+                                    <div class="profile-name" style="font-size:0.7rem; font-weight:600; color:#fff;">Kshitiz Agarwal (Head Admin)</div>
+                                    <div class="profile-credentials" style="font-size:0.6rem; color:var(--text-muted);">admin / SGC-ADMIN-2026</div>
+                                </div>
+                            </div>
+                            <div class="sandbox-profile-item" style="padding:0.4rem 0.65rem; border-radius:8px;" onclick="quickLogin('forex','EQFX-MGR-2026')">
+                                <div class="profile-avatar dept" style="width:20px; height:20px; font-size:0.55rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold;">FX</div>
+                                <div class="profile-meta" style="margin-left: 0.5rem;">
+                                    <div class="profile-name" style="font-size:0.7rem; font-weight:600; color:#fff;">Equity & Forex Admin</div>
+                                    <div class="profile-credentials" style="font-size:0.6rem; color:var(--text-muted);">forex / EQFX-MGR-2026</div>
+                                </div>
+                            </div>
+                            <div class="sandbox-profile-item" style="padding:0.4rem 0.65rem; border-radius:8px;" onclick="quickLogin('sales','SALE-MGR-2026')">
+                                <div class="profile-avatar dept" style="width:20px; height:20px; font-size:0.55rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold;">SL</div>
+                                <div class="profile-meta" style="margin-left: 0.5rem;">
+                                    <div class="profile-name" style="font-size:0.7rem; font-weight:600; color:#fff;">Sales Department Admin</div>
+                                    <div class="profile-credentials" style="font-size:0.6rem; color:var(--text-muted);">sales / SALE-MGR-2026</div>
+                                </div>
+                            </div>
+                            <div class="sandbox-profile-item" style="padding:0.4rem 0.65rem; border-radius:8px;" onclick="quickLogin('ankit','ANKT-MGR-2026')">
+                                <div class="profile-avatar dept" style="width:20px; height:20px; font-size:0.55rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold;">AS</div>
+                                <div class="profile-meta" style="margin-left: 0.5rem;">
+                                    <div class="profile-name" style="font-size:0.7rem; font-weight:600; color:#fff;">Ankit Sir Department Admin</div>
+                                    <div class="profile-credentials" style="font-size:0.6rem; color:var(--text-muted);">ankit / ANKT-MGR-2026</div>
+                                </div>
+                            </div>
+                            <div class="sandbox-profile-item" style="padding:0.4rem 0.65rem; border-radius:8px;" onclick="quickLogin('pranav','PRNV-MGR-2026')">
+                                <div class="profile-avatar dept" style="width:20px; height:20px; font-size:0.55rem; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold;">PS</div>
+                                <div class="profile-meta" style="margin-left: 0.5rem;">
+                                    <div class="profile-name" style="font-size:0.7rem; font-weight:600; color:#fff;">Pranav Sir Department Admin</div>
+                                    <div class="profile-credentials" style="font-size:0.6rem; color:var(--text-muted);">pranav / PRNV-MGR-2026</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- SCREEN 1: DASHBOARD (BUDGET LEDGER) -->
+            <section id="screen-dashboard" class="screen-view">
+                <div class="screen-header">
+                    <div>
+                        <h1 class="screen-title" id="dashboard-title">Procurement Overview</h1>
+                        <p class="screen-subtitle" id="dashboard-subtitle">Track department budgets, pending tasks, and approved expenditures.</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <button id="btn-download-excel" class="btn" onclick="downloadExcelReport()" style="display:none; height:42px; padding:0 1.25rem; font-size:0.8rem; font-weight:700; background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:0.5rem; box-shadow:0 4px 15px rgba(16,185,129,0.3); transition:all 0.3s ease;">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            📊 DOWNLOAD EXCEL REPORT
+                        </button>
+                        <div class="quick-stats-pills" id="quick-metrics">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Bars Section -->
+                <div class="glass-card budget-section" id="dashboard-budget-container" style="display: none !important;">
+                    <div class="card-header">
+                        <h2 class="card-title">Department Allocation Utilization</h2>
+                        <span class="fiscal-year">FY2026</span>
+                    </div>
+                    <div class="budget-meters-container" id="budget-progress-container">
+                        <!-- Dynamic budget meters inject here -->
+                    </div>
+                </div>
+
+                <!-- Category Spending Bifurcation Section -->
+                <div class="glass-card category-bifurcation-section" id="dashboard-category-container" style="display: none !important;">
+                    <div class="card-header">
+                        <h2 class="card-title">Category Spending Bifurcation</h2>
+                        <span class="fiscal-year">Paid Expenditures</span>
+                    </div>
+                    <div class="category-meters-container" id="category-progress-container">
+                        <!-- Dynamic category breakdown meters inject here -->
+                    </div>
+                </div>
+
+
+
+                <!-- Grid Layout for Dashboard Info -->
+                <div class="dashboard-grid">
+                    <!-- Action List / Notifications Card -->
+                    <div class="glass-card card-half" id="tasks-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Pending Approvals Pipeline</h2>
+                            <span class="badge badge-accent" id="task-count-badge">0</span>
+                        </div>
+                        <div class="task-list" id="task-list-container">
+                            <!-- Populated with role-specific notification actions -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Stream -->
+                    <div class="glass-card card-half">
+                        <div class="card-header">
+                            <h2 class="card-title">Recent Verified Activity</h2>
+                        </div>
+                        <div class="activity-list" id="recent-transactions-container">
+                            <!-- Dynamic transactional lists -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 2: INBOX (PROCURE TICKETS) -->
+            <section id="screen-inbox" class="screen-view">
+                <div class="screen-header">
+                    <div>
+                        <h1 class="screen-title" id="inbox-title">Procurement Approval Hub</h1>
+                        <p class="screen-subtitle" id="inbox-subtitle">Manage ticket lifecycles, verify document details, and process settle payouts.</p>
+                    </div>
+                    <div>
+                        <button id="btn-download-excel-inbox" class="btn" onclick="downloadExcelReport()" style="display:none; height:40px; padding:0 1rem; font-size:0.75rem; font-weight:700; background:linear-gradient(135deg, #10b981, #059669); color:#fff; border:none; border-radius:10px; cursor:pointer; align-items:center; gap:0.4rem; box-shadow:0 4px 15px rgba(16,185,129,0.3); transition:all 0.3s ease;">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            📊 DOWNLOAD EXCEL
+                        </button>
+                    </div>
+                </div>
+ 
+                <!-- Reconfigured single-column queue layout for managers -->
+                <div class="inbox-workspace" style="grid-template-columns: 1fr;">
+                    <div class="inbox-right-col" style="width: 100%;">
+                        <div class="glass-card bill-queue-card">
+                            <div class="card-header">
+                                <h2 class="card-title">Ticketing Pipelines</h2>
+                                <span class="badge" id="queue-count-badge">0</span>
+                            </div>
+                            <div class="queue-filters" id="queue-filters-chips-container">
+                                <!-- Status Chips -->
+                            </div>
+                            <div class="bill-queue-list" id="queue-list-container">
+                                <!-- Dynamic queue cards -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCREEN 3: SYSTEM SETTINGS (RESTRICTED TO HEAD ADMIN) -->
+            <section id="screen-settings" class="screen-view">
+                <div class="screen-header">
+                    <div>
+                        <h1 class="screen-title">Corporate Settings & Admin Access</h1>
+                        <p class="screen-subtitle">Adjust core department yearly budgets, manage logins, and override passwords.</p>
+                    </div>
+                </div>
+
+                <div class="tab-container">
+                    <div class="tab-headers">
+                        <button class="tab-btn active" data-tab="settings-users">Authorized Admin Access</button>
+                        <button class="tab-btn" data-tab="settings-depts">Four Core Departments</button>
+                        <button class="tab-btn" data-tab="settings-email">📧 Email Configuration</button>
+                    </div>
+
+                    <!-- Settings Tab A: User Management -->
+                    <div class="tab-content active" id="tab-settings-users">
+                        <div class="settings-grid" style="grid-template-columns: 1fr;">
+                            <div class="glass-card">
+                                <div class="card-header">
+                                    <h2 class="card-title">Security Accounts Directory</h2>
+                                </div>
+                                <div class="users-table-wrapper">
+                                    <table class="glass-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Admin Name</th>
+                                                <th>Security Username</th>
+                                                <th>Access Password</th>
+                                                <th>Assigned Department Scope</th>
+                                                <th>Authorization Role</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="users-table-body">
+                                            <!-- Dynamic Admin Accounts -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Tab B: Department Configuration Matrix -->
+                    <div class="tab-content" id="tab-settings-depts">
+                        <div class="settings-grid">
+                            <div class="glass-card card-two-thirds">
+                                <div class="card-header">
+                                    <h2 class="card-title">Core Departments Configurations</h2>
+                                </div>
+                                <div class="users-table-wrapper">
+                                    <table class="glass-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Department ID</th>
+                                                <th>Department Full Name</th>
+                                                <th>Yearly Budget Limit (₹)</th>
+                                                <th>Status</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="depts-table-body">
+                                            <!-- Dynamic Departments -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="glass-card card-one-third">
+                                <div class="card-header">
+                                    <h2 class="card-title">Register Department</h2>
+                                </div>
+                                <form id="add-dept-form" class="settings-form">
+                                    <div class="form-group">
+                                        <label for="new-dept-id">Department Short Code</label>
+                                        <input type="text" id="new-dept-id" class="glass-input" placeholder="e.g. DEP-RND" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="new-dept-name">Department Name</label>
+                                        <input type="text" id="new-dept-name" class="glass-input" placeholder="e.g. Ankit Sir Department" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="new-dept-budget">Allocated Budget Limit (₹)</label>
+                                        <input type="number" id="new-dept-budget" class="glass-input" placeholder="e.g. 1500000" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-full-width">Register Department</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Tab D: Email Configuration (Gmail SMTP) -->
+                    <div class="tab-content" id="tab-settings-email">
+                        <div class="settings-grid" style="grid-template-columns: 1fr;">
+                            <div class="glass-card" style="padding: 1.5rem;">
+                                <div style="margin-bottom: 1.5rem;">
+                                    <h2 class="card-title" style="background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">📧 Gmail SMTP Email Engine</h2>
+                                    <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.5rem; line-height: 1.6;">
+                                        Configure your Gmail account to send real purchase order emails directly to vendors. This uses your own Gmail account &mdash; <strong>no third-party services</strong>, no monthly fees.
+                                    </p>
+                                </div>
+
+                                <!-- Status Indicator -->
+                                <div id="email-engine-status" style="padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; background: rgba(255,87,87,0.15); color: #ff5757; border: 1px solid rgba(255,87,87,0.3);">
+                                    <span>⚠️</span> <span>Not configured — emails will NOT be sent until you set this up.</span>
+                                </div>
+
+                                <!-- Setup Instructions -->
+                                <div style="background: rgba(0,206,209,0.08); border: 1px solid rgba(0,206,209,0.2); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;">
+                                    <h4 style="font-size: 0.85rem; color: var(--accent-cyan); margin-bottom: 0.75rem; font-weight: 700;">⚡ One-Time Setup (2 minutes):</h4>
+                                    <ol style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.8; padding-left: 1.25rem;">
+                                        <li>Go to <strong>myaccount.google.com</strong> → Security</li>
+                                        <li>Enable <strong>2-Step Verification</strong> (if not already on)</li>
+                                        <li>Search for <strong>"App passwords"</strong> in the Google Account search bar</li>
+                                        <li>Create a new App Password (name it "SGC Procurement")</li>
+                                        <li>Copy the <strong>16-character password</strong> Google gives you</li>
+                                        <li>Paste it below along with your Gmail address</li>
+                                    </ol>
+                                </div>
+
+                                <!-- Credential Inputs -->
+                                <div style="display: grid; gap: 1rem; margin-bottom: 1.5rem;">
+                                    <div>
+                                        <label for="smtp-sender-email" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.35rem; display: block;">Gmail Address (Sender)</label>
+                                        <input type="email" id="smtp-sender-email" class="glass-input" placeholder="yourname@gmail.com" style="width: 100%; height: 42px; padding: 0.5rem 0.75rem; font-size: 0.85rem; background: var(--bg-deep-indigo);">
+                                    </div>
+                                    <div>
+                                        <label for="smtp-sender-password" style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.35rem; display: block;">App Password (16 chars, no spaces)</label>
+                                        <input type="password" id="smtp-sender-password" class="glass-input" placeholder="xxxx xxxx xxxx xxxx" style="width: 100%; height: 42px; padding: 0.5rem 0.75rem; font-size: 0.85rem; background: var(--bg-deep-indigo); font-family: monospace; letter-spacing: 2px;">
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                                    <button class="btn btn-success" onclick="saveSmtpCredentials()" style="flex: 1; height: 42px; font-size: 0.85rem; font-weight: 600;">💾 Save Email Credentials</button>
+                                    <button class="btn" onclick="testSmtpEmail()" style="flex: 1; height: 42px; font-size: 0.85rem; font-weight: 600; background: var(--accent-cyan); color: #000;">🧪 Send Test Email</button>
+                                    <button class="btn btn-danger" onclick="clearSmtpCredentials()" style="height: 42px; font-size: 0.85rem; font-weight: 600; padding: 0 1rem;">🗑️ Clear</button>
+                                </div>
+
+                                <!-- Security Note -->
+                                <div style="margin-top: 1.5rem; padding: 0.75rem 1rem; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);">
+                                    <p style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.6;">🔒 <strong>Privacy:</strong> Your credentials are stored only in this browser's localStorage. They are never sent to any external server — only to Google's own SMTP server (smtp.gmail.com) via your local PowerShell server on port 8090.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+
+            <!-- SCREEN 5: VENDORS DIRECTORY (ADMIN SUPPLIERS MANAGEMENT) -->
+            <section id="screen-vendors" class="screen-view">
+                <div class="screen-header">
+                    <div>
+                        <h1 class="screen-title">Verified Supplier Directory</h1>
+                        <p class="screen-subtitle">Onboard new suppliers, Category assignments, saved Phone Numbers, and Gmail coordinates.</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="openAddVendorModal()" style="display:flex; align-items:center; gap:0.25rem; background:linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); border:none;">
+                            ➕ Onboard New Supplier
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sleek Horizontal Quick-Add B2B Form Block -->
+                <div class="glass-card animate-fade-in" style="width: 100%; margin-bottom: 1.5rem; padding: 1.5rem;">
+                    <div style="font-size: 0.9rem; font-weight: 600; color: #fff; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;">➕ Onboard New Supplier (Quick Add)</span>
+                    </div>
+                    <form id="quick-add-vendor-form" onsubmit="handleQuickAddVendorSubmit(event)" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
+                        <div style="flex: 1.2; min-width: 160px;">
+                            <input type="text" id="quick-vendor-name" class="glass-input" placeholder="Supplier / Vendor Name" style="width: 100%; height: 38px;" required>
+                        </div>
+                        <div style="flex: 1; min-width: 140px;">
+                            <select id="quick-vendor-cat" class="glass-input" style="width: 100%; height: 38px; color: #fff; background: var(--bg-deep-indigo); border: 1px solid var(--glass-border); padding: 0.5rem 0.75rem;" required>
+                                <option value="" style="background: var(--bg-deep-indigo); color: #fff;">Choose Category...</option>
+                                <option value="Water Supply" style="background: var(--bg-deep-indigo); color: #fff;">Water Supply</option>
+                                <option value="Electronics" style="background: var(--bg-deep-indigo); color: #fff;">Electronics</option>
+                                <option value="Logistics" style="background: var(--bg-deep-indigo); color: #fff;">Logistics</option>
+                                <option value="Electricity" style="background: var(--bg-deep-indigo); color: #fff;">Electricity</option>
+                                <option value="Office Supplies" style="background: var(--bg-deep-indigo); color: #fff;">Office Supplies</option>
+                                <option value="Occasionals" style="background: var(--bg-deep-indigo); color: #fff;">Occasionals</option>
+                                <option value="Others" style="background: var(--bg-deep-indigo); color: #fff;">Others</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1; min-width: 120px;">
+                            <input type="text" id="quick-vendor-contact" class="glass-input" placeholder="Contact Person" style="width: 100%; height: 38px;">
+                        </div>
+                        <div style="flex: 1; min-width: 120px;">
+                            <input type="text" id="quick-vendor-phone" class="glass-input" placeholder="Phone Number" style="width: 100%; height: 38px;" required>
+                        </div>
+                        <div style="flex: 1.2; min-width: 160px;">
+                            <input type="email" id="quick-vendor-email" class="glass-input" placeholder="Gmail Address" style="width: 100%; height: 38px;" required>
+                        </div>
+                        <div style="flex: 1; min-width: 100px;">
+                            <input type="text" id="quick-vendor-city" class="glass-input" placeholder="City" style="width: 100%; height: 38px;">
+                        </div>
+                        <div style="flex: 1; min-width: 120px;">
+                            <input type="text" id="quick-vendor-gstin" class="glass-input" placeholder="GSTIN" style="width: 100%; height: 38px;" required>
+                        </div>
+                        <div style="flex: 1.1; min-width: 130px;">
+                            <input type="text" id="quick-vendor-payout" class="glass-input" placeholder="Payout (UPI / Bank)" style="width: 100%; height: 38px;" required>
+                        </div>
+                        <div style="min-width: 110px;">
+                            <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); border: none; height: 38px; width: 100%; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 0.25rem;">
+                                ➕ Onboard
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="glass-card" style="width: 100%;">
+                    <div class="card-header">
+                        <h2 class="card-title">Corporate Verified Supplier Catalogs</h2>
+                        <span class="badge" id="vendors-list-count-badge" style="background:rgba(59,130,246,0.15); border-color:rgba(59,130,246,0.3); color:var(--accent-blue);">0</span>
+                    </div>
+                    <div class="users-table-wrapper">
+                        <table class="glass-table">
+                            <thead>
+                                <tr>
+                                    <th>Vendor Name</th>
+                                    <th>Category Assignment</th>
+                                    <th>Phone Number</th>
+                                    <th>Saved Gmail</th>
+                                    <th>GSTIN</th>
+                                    <th>Payout Details</th>
+                                    <th style="text-align:right; width: 140px;">Action Scope</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vendors-table-body">
+                                <!-- Dynamic Suppliers List injects here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==========================================================================
+       3. MOCK PWA INSTALLATION DIALOG
+       ========================================================================== -->
+    <div id="pwa-install-modal" class="pwa-modal hidden">
+        <div class="pwa-modal-content">
+            <div class="pwa-header">
+                <svg viewBox="0 0 24 24" width="40" height="40" class="logo-icon animate-pulse" style="margin:0 auto 1rem auto; display:block;">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" fill="none" stroke="url(#logo-grad-ticket)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h2>Installing SGC Procurement Pro</h2>
+                <p>Registering standalone app shell onto your native device directory...</p>
+            </div>
+            
+            <div class="pwa-progress-container">
+                <div class="pwa-progress-track">
+                    <div id="pwa-progress-bar" class="pwa-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="pwa-progress-status" id="pwa-status-text">Initialising connection...</div>
+            </div>
+            
+            <div class="pwa-actions hidden" id="pwa-modal-actions">
+                <button class="btn btn-primary btn-full-width" onclick="closePwaModal()">Launch Native Application</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Toast -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Password override dialog -->
+    <div id="password-modal" class="modal-dialog hidden">
+        <div class="modal-dialog-content glass-card">
+            <h3>Credential Reset</h3>
+            <p>Admin security override protocol. Reset credentials for admin: <strong id="pass-modal-username">-</strong></p>
+            
+            <div class="form-group" style="margin-top:1rem;">
+                <label for="override-pass">New Access Password</label>
+                <input type="text" id="override-pass" class="glass-input">
+            </div>
+            
+            <div style="display:flex; gap:0.75rem; margin-top:1.5rem;">
+                <button class="btn btn-success btn-full-width" id="btn-save-override">Save Changes</button>
+                <button class="btn btn-secondary btn-full-width" onclick="closePasswordModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Ledger Detail Modal -->
+    <div id="ledger-modal" class="modal-dialog hidden">
+        <div class="modal-dialog-content glass-card" style="max-width: 680px; width: 100%; border-radius: 20px; padding: 2.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1.35rem; font-weight:700; color:#fff;" id="ledger-modal-title">Procurement Order Ledger</h3>
+                <button class="btn btn-secondary btn-sm" onclick="closeLedgerModal()" style="padding:0.35rem 0.65rem;">✖ Close</button>
+            </div>
+            
+            <div id="ledger-modal-body">
+                <!-- Populated dynamically via renderOrderLedger() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scanned Invoice Document Modal -->
+    <div id="invoice-modal" class="modal-dialog hidden">
+        <div class="modal-dialog-content glass-card" style="max-width: 580px; width: 100%; border-radius: 20px; padding: 2.25rem; background: #fff; color: #000;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000; padding-bottom:0.75rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1.35rem; font-weight:800; color:#000; letter-spacing:-0.03em;">INVOICE DOCUMENT</h3>
+                <button class="btn btn-secondary btn-sm" onclick="closeInvoiceModal()" style="padding:0.25rem 0.5rem; background:#000; border-color:#000; color:#fff;">✖ Close</button>
+            </div>
+            
+            <div id="invoice-modal-body" style="font-family:'Courier New', monospace; color:#000;">
+                <!-- Populated dynamically via renderScannedInvoice() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PWA Syncing Overlay Modal -->
+    <div id="pwa-sync-overlay-modal" class="pwa-modal hidden">
+        <div class="pwa-modal-content">
+            <div class="pwa-header">
+                <h2>Syncing Offline Queue</h2>
+                <p>Establishing secure handshake with SGC cloud ledger...</p>
+            </div>
+            
+            <div class="pwa-progress-container">
+                <div class="pwa-progress-track">
+                    <div id="pwa-sync-progress-bar" class="pwa-progress-fill" style="width: 0%;"></div>
+                </div>
+                <div class="pwa-progress-status" id="pwa-sync-status-text">Uploading cached tickets...</div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Onboard Supplier Modal -->
+    <div id="add-vendor-modal" class="modal-dialog hidden">
+        <div class="modal-dialog-content glass-card" style="max-width: 620px; width: 100%; border-radius: 20px; padding: 2.25rem; max-height: 85vh; overflow-y: auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1.25rem; font-weight:700; color:#fff;">Onboard New Supplier</h3>
+                <button class="btn btn-secondary btn-sm" onclick="closeAddVendorModal()" style="padding:0.35rem 0.65rem;">✖ Close</button>
+            </div>
+            
+            <form id="add-vendor-form" class="settings-form" onsubmit="handleAddVendorSubmit(event)">
+                <div style="font-size:0.8rem; font-weight:600; color:var(--accent-purple); margin-bottom:0.75rem;">📋 Basic Information</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-name">Supplier / Vendor Name</label>
+                        <input type="text" id="new-vendor-name" class="glass-input" placeholder="e.g. Dell Business Solutions" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-cat">Category Group</label>
+                        <select id="new-vendor-cat" class="glass-input" required style="color:#fff; background:var(--bg-deep-indigo);">
+                            <option value="">Choose Category...</option>
+                            <option value="Water Supply">Water Supply</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Logistics">Logistics</option>
+                            <option value="Electricity">Electricity</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Occasionals">Occasionals</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-contact">Contact Person Name</label>
+                        <input type="text" id="new-vendor-contact" class="glass-input" placeholder="e.g. Ramesh Chauhan">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-phone">Phone Number</label>
+                        <input type="text" id="new-vendor-phone" class="glass-input" placeholder="e.g. +91 98765 43210" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0; grid-column:1/-1;">
+                        <label for="new-vendor-email">Saved Gmail Address</label>
+                        <input type="email" id="new-vendor-email" class="glass-input" placeholder="e.g. dell.procure@gmail.com" required>
+                    </div>
+                </div>
+
+                <div style="font-size:0.8rem; font-weight:600; color:var(--accent-purple); margin-bottom:0.75rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.06);">🏢 Address Information</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
+                    <div class="form-group" style="margin-bottom:0; grid-column:1/-1;">
+                        <label for="new-vendor-address">Registered Address</label>
+                        <input type="text" id="new-vendor-address" class="glass-input" placeholder="e.g. Plot 14, MIDC Industrial Area">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-city">City</label>
+                        <input type="text" id="new-vendor-city" class="glass-input" placeholder="e.g. Mumbai">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-state">State</label>
+                        <input type="text" id="new-vendor-state" class="glass-input" placeholder="e.g. Maharashtra">
+                    </div>
+                </div>
+
+                <div style="font-size:0.8rem; font-weight:600; color:var(--accent-purple); margin-bottom:0.75rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.06);">💰 Financial & Tax Details</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.5rem;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-gstin">GSTIN</label>
+                        <input type="text" id="new-vendor-gstin" class="glass-input" placeholder="e.g. 27AAACB1234A1Z1" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-pan">PAN Number</label>
+                        <input type="text" id="new-vendor-pan" class="glass-input" placeholder="e.g. AAACB1234A">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-bank">Bank Account Number</label>
+                        <input type="text" id="new-vendor-bank" class="glass-input" placeholder="e.g. 91203456001">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="new-vendor-ifsc">IFSC Code</label>
+                        <input type="text" id="new-vendor-ifsc" class="glass-input" placeholder="e.g. HDFC0001234">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0; grid-column:1/-1;">
+                        <label for="new-vendor-payout">Payout Details (UPI ID or Bank)</label>
+                        <input type="text" id="new-vendor-payout" class="glass-input" placeholder="e.g. dell.pay@okaxis" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full-width" style="margin-top: 1.5rem; background:linear-gradient(135deg, var(--accent-purple), var(--accent-blue)); border:none;">Register & Verify Supplier</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Supplier Modal -->
+    <div id="edit-vendor-modal" class="modal-dialog hidden">
+        <div class="modal-dialog-content glass-card" style="max-width: 620px; width: 100%; border-radius: 20px; padding: 2.25rem; max-height: 85vh; overflow-y: auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1.25rem; font-weight:700; color:#fff;">Update Supplier Registry</h3>
+                <button class="btn btn-secondary btn-sm" onclick="closeEditVendorModal()" style="padding:0.35rem 0.65rem;">✖ Close</button>
+            </div>
+            
+            <form id="edit-vendor-form" class="settings-form" onsubmit="handleEditVendorSubmit(event)">
+                <input type="hidden" id="edit-vendor-id">
+                <div style="font-size:0.8rem; font-weight:600; color:var(--accent-purple); margin-bottom:0.75rem;">📋 Basic Information</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-name">Supplier / Vendor Name</label>
+                        <input type="text" id="edit-vendor-name" class="glass-input" placeholder="e.g. Dell Business Solutions" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-cat">Category Group</label>
+                        <select id="edit-vendor-cat" class="glass-input" required style="color:#fff; background:var(--bg-deep-indigo);">
+                            <option value="">Choose Category...</option>
+                            <option value="Water Supply">Water Supply</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Logistics">Logistics</option>
+                            <option value="Electricity">Electricity</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Occasionals">Occasionals</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-contact">Contact Person Name</label>
+                        <input type="text" id="edit-vendor-contact" class="glass-input" placeholder="e.g. Ramesh Chauhan">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-phone">Phone Number</label>
+                        <input type="text" id="edit-vendor-phone" class="glass-input" placeholder="e.g. +91 98765 43210" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0; grid-column:1/-1;">
+                        <label for="edit-vendor-email">Saved Gmail Address</label>
+                        <input type="email" id="edit-vendor-email" class="glass-input" placeholder="e.g. dell.procure@gmail.com" required>
+                    </div>
+                </div>
+
+                <div style="font-size:0.8rem; font-weight:600; color:var(--accent-purple); margin-bottom:0.75rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.06);">🏢 Address Information</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
+                    <div class="form-group" style="margin-bottom:0; grid-column:1/-1;">
+                        <label for="edit-vendor-address">Registered Address</label>
+                        <input type="text" id="edit-vendor-address" class="glass-input" placeholder="e.g. Plot 14, MIDC Industrial Area">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-city">City</label>
+                        <input type="text" id="edit-vendor-city" class="glass-input" placeholder="e.g. Mumbai">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-state">State</label>
+                        <input type="text" id="edit-vendor-state" class="glass-input" placeholder="e.g. Maharashtra">
+                    </div>
+                </div>
+
+                <div style="font-size:0.8rem; font-weight:600; color:var(--accent-purple); margin-bottom:0.75rem; padding-top:0.5rem; border-top:1px solid rgba(255,255,255,0.06);">💰 Financial & Tax Details</div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:0.5rem;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-gstin">GSTIN</label>
+                        <input type="text" id="edit-vendor-gstin" class="glass-input" placeholder="e.g. 27AAACB1234A1Z1" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-pan">PAN Number</label>
+                        <input type="text" id="edit-vendor-pan" class="glass-input" placeholder="e.g. AAACB1234A">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-bank">Bank Account Number</label>
+                        <input type="text" id="edit-vendor-bank" class="glass-input" placeholder="e.g. 91203456001">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="edit-vendor-ifsc">IFSC Code</label>
+                        <input type="text" id="edit-vendor-ifsc" class="glass-input" placeholder="e.g. HDFC0001234">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0; grid-column:1/-1;">
+                        <label for="edit-vendor-payout">Payout Details (UPI ID or Bank)</label>
+                        <input type="text" id="edit-vendor-payout" class="glass-input" placeholder="e.g. dell.pay@okaxis" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full-width" style="margin-top: 1.5rem; background:linear-gradient(135deg, var(--accent-purple), var(--accent-emerald)); border:none;">Save Registry Updates</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Vendor Detail View Modal -->
+    <div id="vendor-detail-modal" class="modal-dialog hidden">
+        <div class="modal-dialog-content glass-card" style="max-width: 620px; width: 100%; border-radius: 20px; padding: 2.25rem; max-height: 85vh; overflow-y: auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:1rem; margin-bottom:1.5rem;">
+                <h3 style="font-size:1.25rem; font-weight:700; color:#fff;">📇 Supplier Profile</h3>
+                <button class="btn btn-secondary btn-sm" onclick="closeVendorDetailModal()" style="padding:0.35rem 0.65rem;">✖ Close</button>
+            </div>
+            <div id="vendor-detail-modal-body">
+                <!-- Populated dynamically via viewVendorDetails() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Load -->
+    <script src="app.js?v=10.0.9"></script>
+</body>
+</html>
